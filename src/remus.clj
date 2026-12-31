@@ -80,6 +80,11 @@
   Parse a response produced by an HTTP client. Most
   of the Rome flags come from the HTTP headers, but
   you may redefine them using the `opt-rome` map.
+
+  Return nil when the status is 304 (Not Modified). Throw
+  an exception for any other non-200 status, or when neither
+  the Content-Type header nor the `:content-type` option is
+  XML-friendly.
   "
   [http-resp & [opt-rome]]
 
@@ -104,12 +109,18 @@
             (merge opt-rome))]
 
     (if (http/response-200? status)
-      (if (http/response-xml? content-type)
+      (if (or (http/response-xml? content-type)
+              (http/response-xml? (:content-type opt)))
         (parse body opt)
-        (throw! "Non-XML response, status: %s, url: %s, content-type: %s"
-                status uri content-type))
-      (throw! "Non-200 status code, status: %s, url: %s, content-type: %s"
-              status uri content-type))))
+        (do
+          (http/close-body http-resp)
+          (throw! "Non-XML response, status: %s, url: %s, content-type: %s"
+                  status uri content-type)))
+      (do
+        (http/close-body http-resp)
+        (when-not (http/response-304? status)
+          (throw! "Non-200 status code, status: %s, url: %s, content-type: %s"
+                  status uri content-type))))))
 
 
 (defn parse-url
@@ -119,8 +130,10 @@
   to save some of the headers.
 
   The feed will only be parsed when the HTTP status is 200
-  and the content type is XML-friendly (see possible values
-  in the `remus.http` namespace).
+  and the content type, either from the header or from the
+  `:content-type` Rome option, is XML-friendly (see possible
+  values in the `remus.http` namespace). When the status is
+  304, the `:feed` field is nil.
 
   The `opt-http` parameter is a map of http-specific options
   which gets merged with the defaults.

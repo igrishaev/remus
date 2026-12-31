@@ -207,15 +207,11 @@ received before:
 (def feed (:feed result))
 (def response (:response result))
 
-;; ensure we got the data
-(:length response)
-48082
-
 ;; save the headers
-(def etag (-> response :headers :etag))
+(def etag (get-in response [:headers "etag"]))
 ;; "5b71766f-2f597"
 
-(def last-modified (-> response :headers :last-modified))
+(def last-modified (get-in response [:headers "last-modified"]))
 ;; Mon, 19 Oct 2020 12:15:27 GMT
 
 ;;;;
@@ -229,9 +225,6 @@ received before:
 
 (-> result-new :response :status)
 304
-
-(-> result-new :response :length)
-0
 
 (-> result-new :feed)
 nil

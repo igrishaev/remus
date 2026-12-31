@@ -7,9 +7,10 @@
 
 ## 0.2.7-SNAPSHOT
 
-- ?
-- ?
-- ?
+- parse-url returns nil feed for a 304 response
+- fix NPE when the Content-Type header is missing
+- close the response body when it's not parsed
+- accept a response if the :content-type option is XML-friendly
 
 ## 0.2.6-SNAPSHOT
 

@@ -1,6 +1,8 @@
 (ns remus.http
   (:require
-   [clojure.string :as str]))
+   [clojure.string :as str])
+  (:import
+   [java.io Closeable IOException]))
 
 
 (def opt-default
@@ -28,20 +30,41 @@
         (second))))
 
 
-(defn get-content-type [response]
-  (some-> response
-          :headers
-          (get "content-type")
+(defn get-mime-type [content-type]
+  (some-> content-type
           (str/split #";")
           first
           str/trim
           str/lower-case))
 
 
+(defn get-content-type [response]
+  (some-> response
+          :headers
+          (get "content-type")
+          get-mime-type))
+
+
 (defn response-200? [status]
   (= status 200))
 
 
+(defn response-304? [status]
+  (= status 304))
+
+
 (defn response-xml? [content-type]
   (contains? RSS_MIME_TYPES
-             (str/lower-case content-type)))
+             (get-mime-type content-type)))
+
+
+(defn close-body
+  "
+  Close the response body, if any. An IO error is ignored
+  so it doesn't hide the reason why the body was rejected.
+  "
+  [{:keys [body]}]
+  (when (instance? Closeable body)
+    (try
+      (.close ^Closeable body)
+      (catch IOException _))))
