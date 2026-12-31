@@ -5,14 +5,14 @@
 - ?
 - ?
 
-## 0.2.7-SNAPSHOT
+## 0.2.7
 
-- parse-url returns nil feed for a 304 response
+- parse-url returns nil feed for a 304 response @julienba
 - fix NPE when the Content-Type header is missing
 - close the response body when it's not parsed
 - accept a response if the :content-type option is XML-friendly
 
-## 0.2.6-SNAPSHOT
+## 0.2.6
 
 - add :allow-doctypes flag #16 @nitincodery
 
